@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171b13">
+<title>Arôme | عطر تو، امضای تو</title>
+<style>
+:root{--bg:#12170f;--panel:#1d2419;--gold:#c9a66b;--cream:#f4ead8;--muted:#c8baa1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#4b3821 0,transparent 40%),var(--bg);color:var(--cream);font-family:Tahoma,Arial,sans-serif}
+main{max-width:900px;margin:auto;padding:24px 16px 48px}.hero{text-align:center;padding:38px 16px 28px}.logo{direction:ltr;letter-spacing:8px;color:var(--gold);font-size:34px;font-weight:bold}.eyebrow{color:var(--gold);margin-top:18px}h1{font-size:clamp(26px,5vw,42px);margin:12px 0}p{line-height:2;color:var(--muted)}.panel{background:#1d2419ed;border:1px solid #9b794655;border-radius:22px;padding:22px;margin:16px 0;box-shadow:0 14px 40px #0004}.panel h2{font-size:20px;color:var(--gold);margin-top:0}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}.choice{border:1px solid #8e7955;border-radius:13px;padding:13px;background:#151c13;color:var(--cream);font:inherit;cursor:pointer}.choice[aria-pressed=true]{background:#c9a66b;color:#21180e;border-color:#e1c28c;font-weight:bold}.field{width:100%;padding:14px;border-radius:12px;border:1px solid #806b48;background:#11170f;color:white;font:inherit;margin-top:8px}.btn{border:0;border-radius:28px;background:var(--gold);color:#21180e;padding:14px 24px;font:bold 16px Tahoma;cursor:pointer;width:100%;margin-top:16px}.btn:disabled{opacity:.55;cursor:wait}.status{min-height:28px;color:#e6cb96;margin-top:12px}.small{font-size:13px}footer{text-align:center;color:#94866e;margin-top:30px}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div class="logo">ARÔME</div>
+<div class="eyebrow">YOUR SCENT, YOUR SIGNATURE</div>
+<h1>عطر تو، امضای تو</h1>
+<p>رایحه‌ای را انتخاب کن که به سلیقه و حال‌وهوایت نزدیک است.<br>ترکیب پیشنهادی خودت را بساز و ذخیره کن.</p>
+</header>
+<section class="panel">
+<h2>۱. حال‌وهوای رایحه</h2>
+<div class="choices" id="moods">
+<button class="choice" type="button" aria-pressed="true" data-value="گلی">🌸 گلی</button>
+<button class="choice" type="button" aria-pressed="false" data-value="چوبی">🌳 چوبی</button>
+<button class="choice" type="button" aria-pressed="false" data-value="مرکباتی">🍋 مرکباتی</button>
+<button class="choice" type="button" aria-pressed="false" data-value="گرم و شیرین">🍯 گرم و شیرین</button>
+<button class="choice" type="button" aria-pressed="false" data-value="خنک و تازه">🌿 خنک و تازه</button>
+</div>
+</section>
+<section class="panel">
+<h2>۲. نت‌های مورد علاقه</h2>
+<div class="choices" id="notes">
+<button class="choice" type="button" aria-pressed="false" data-value="رز">رز</button>
+<button class="choice" type="button" aria-pressed="false" data-value="وانیل">وانیل</button>
+<button class="choice" type="button" aria-pressed="false" data-value="یاس">یاس</button>
+<button class="choice" type="button" aria-pressed="false" data-value="چوب صندل">چوب صندل</button>
+<button class="choice" type="button" aria-pressed="false" data-value="مرکبات">مرکبات</button>
+<button class="choice" type="button" aria-pressed="false" data-value="مشک">مشک</button>
+</div>
+<p class="small">می‌توانی چند نت را انتخاب کنی.</p>
+</section>
+<section class="panel">
+<h2>۳. نام ترکیب تو</h2>
+<label for="designName">یک نام برای عطر خودت بنویس</label>
+<input class="field" id="designName" maxlength="60" placeholder="مثلاً خاطره‌ی بهار">
+<button class="btn" id="saveBtn" type="button">ذخیره ترکیب من</button>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+</section>
+<footer>Arôme · تجربه‌ای برای ساخت رایحه‌ی شخصی</footer>
+</main>
+<script>
+const moodBox=document.querySelector('#moods');
+const noteBox=document.querySelector('#notes');
+let mood='گلی';
+function setupSingle(box){box.addEventListener('click',e=>{const b=e.target.closest('button[data-value]');if(!b)return;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));mood=b.dataset.value;});}
+setupSingle(moodBox);
+noteBox.addEventListener('click',e=>{const b=e.target.closest('button[data-value]');if(!b)return;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));});
+document.querySelector('#saveBtn').addEventListener('click',async()=>{
+ const btn=document.querySelector('#saveBtn'), status=document.querySelector('#status');
+ const name=document.querySelector('#designName').value.trim();
+ const notes=[...noteBox.querySelectorAll('[aria-pressed="true"]')].map(x=>x.dataset.value);
+ if(!name){status.textContent='لطفاً برای ترکیبت یک نام بنویس.';return;}
+ btn.disabled=true;status.textContent='در حال ذخیره‌سازی...';
+ try{
+  const res=await fetch('/api/design',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,mood,notes})});
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error||'ذخیره انجام نشد');
+  status.textContent='ترکیب تو با موفقیت ذخیره شد. 🌿';
+ }catch(err){status.textContent='ذخیره انجام نشد: '+err.message+' (اتصال دیتابیس را بررسی کن)';}
+ finally{btn.disabled=false;}
+});
+</script>
+</body>
+</html>
