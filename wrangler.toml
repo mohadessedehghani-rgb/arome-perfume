@@ -1,0 +1,12 @@
+name = "arome-bot"
+main = "worker.js"
+compatibility_date = "2026-11-29"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "arome-studio"
+database_id= "0ee5d573-f77b-43bd-bc08-fc32d4c281b2"
